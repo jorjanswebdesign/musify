@@ -38,7 +38,7 @@ function Icon({ name, size = 22, filled = false }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-function FeedCard({ clip, index, active, onActive }) {
+function FeedCard({ clip, index, total, active, onActive }) {
   const videoRef = useRef(null);
   const cardRef = useRef(null);
   const [paused, setPaused] = useState(false);
@@ -80,7 +80,7 @@ function FeedCard({ clip, index, active, onActive }) {
       <div className="top-scrim" />
       <header className="feed-topbar">
         <div className="wordmark"><span className="signal-mark"><i /><i /><i /></span><span>musify</span></div>
-        <span className="feed-count">{String(index + 1).padStart(2, '0')} <b>/</b> {String(clips.length).padStart(2, '0')}</span>
+        <span className="feed-count">{String(index + 1).padStart(2, '0')} <b>/</b> {String(total).padStart(2, '0')}</span>
         <button className="icon-button translucent" aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => setMuted((value) => !value)}><Icon name={muted ? 'muted' : 'volume'} size={19} /></button>
       </header>
       <div className="feed-content">
@@ -134,7 +134,7 @@ function App() {
         <div className="desktop-meta"><span>COLLECTION 01</span><strong>After dark<br />editions</strong><small>Curated by Smile-Wifi</small></div>
       </div>
       <section className="feed" aria-label="Vertical video feed">
-        {clips.map((clip, index) => <FeedCard key={clip.file} clip={clip} index={index} active={active === index} onActive={setActive} />)}
+        {clips.map((clip, index) => <FeedCard key={clip.file} clip={clip} index={index} total={clips.length} active={active === index} onActive={setActive} />)}
       </section>
       <nav className="bottom-nav" aria-label="Primary navigation">
         {[['Home', 'home'], ['Discover', 'compass'], ['Create', 'plus'], ['Inbox', 'inbox'], ['Profile', 'user']].map(([label, icon]) => <button key={label} className={nav === label ? 'selected' : ''} onClick={() => setNav(label)}><Icon name={icon} size={label === 'Create' ? 25 : 21} /><span>{label}</span></button>)}
