@@ -38,11 +38,10 @@ function Icon({ name, size = 22, filled = false }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-function FeedCard({ clip, index, total, active, onActive }) {
+function FeedCard({ clip, index, total, active, onActive, muted, setMuted }) {
   const videoRef = useRef(null);
   const cardRef = useRef(null);
   const [paused, setPaused] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -114,6 +113,16 @@ function App() {
   const [clips, setClips] = useState(catalog);
   const [active, setActive] = useState(0);
   const [nav, setNav] = useState('Home');
+  const [muted, setMuted] = useState(true);
+  const touchStartY = useRef(null);
+  const handleTouchStart = (event) => { touchStartY.current = event.touches[0].clientY; };
+  const handleTouchMove = (event) => {
+    if (touchStartY.current === null) return;
+    if (Math.abs(event.touches[0].clientY - touchStartY.current) > 12) {
+      setMuted(false);
+      touchStartY.current = null;
+    }
+  };
   useEffect(() => {
     let cancelled = false;
     const syncCatalog = async () => {
@@ -138,8 +147,8 @@ function App() {
         <p className="desktop-label">Your daily signal</p>
         <div className="desktop-meta"><span>COLLECTION 01</span><strong>After dark<br />editions</strong><small>Curated by Smile-Wifi</small></div>
       </div>
-      <section className="feed" aria-label="Vertical video feed">
-        {clips.map((clip, index) => <FeedCard key={clip.file} clip={clip} index={index} total={clips.length} active={active === index} onActive={setActive} />)}
+      <section className="feed" aria-label="Vertical video feed" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove}>
+        {clips.map((clip, index) => <FeedCard key={clip.file} clip={clip} index={index} total={clips.length} active={active === index} onActive={setActive} muted={muted} setMuted={setMuted} />)}
       </section>
       <nav className="bottom-nav" aria-label="Primary navigation">
         {[['Home', 'home'], ['Discover', 'compass'], ['Create', 'plus'], ['Inbox', 'inbox'], ['Profile', 'user']].map(([label, icon]) => <button key={label} className={nav === label ? 'selected' : ''} onClick={() => setNav(label)}><Icon name={icon} size={label === 'Create' ? 25 : 21} /><span>{label}</span></button>)}
