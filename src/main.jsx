@@ -69,13 +69,18 @@ function FeedCard({ clip, index, total, active, onActive }) {
     setPaused((value) => !value);
   };
 
+  const handleScreenTap = (event) => {
+    if (event.target.closest('button')) return;
+    togglePlayback();
+  };
+
   return (
-    <article ref={cardRef} className="feed-card" style={{ '--hue': `${index * 38 + 5}` }}>
+    <article ref={cardRef} className="feed-card" onClick={handleScreenTap} style={{ '--hue': `${index * 38 + 5}` }}>
       <div className="video-wash" />
       {error ? (
         <div className="video-fallback"><span className="fallback-kicker">SIGNAL LOST</span><strong>{clip.title}</strong><p>This cut is taking a breath. Try the next one.</p></div>
       ) : (
-        <video ref={videoRef} className="feed-video" src={`${REPO}${encodeURIComponent(clip.file)}`} loop playsInline muted={muted} preload={index < 2 ? 'auto' : 'metadata'} onError={() => setError(true)} onTimeUpdate={(event) => setProgress(event.currentTarget.duration ? event.currentTarget.currentTime / event.currentTarget.duration : 0)} onClick={togglePlayback} />
+        <video ref={videoRef} className="feed-video" src={`${REPO}${encodeURIComponent(clip.file)}`} loop playsInline muted={muted} preload={index < 2 ? 'auto' : 'metadata'} onError={() => setError(true)} onTimeUpdate={(event) => setProgress(event.currentTarget.duration ? event.currentTarget.currentTime / event.currentTarget.duration : 0)} />
       )}
       <div className="top-scrim" />
       <header className="feed-topbar">
